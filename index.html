@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InsurePro — Insurance Policy &amp; Claims Administration | Demo</title>
+<style>
+:root{--blue:#0B5FA5;--teal:#0E9F6E;--dark:#1a2b3c;--grey:#f2f6f9;--line:#dbe4ec;--red:#b00020;--amber:#856404}
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#fff;color:var(--dark)}
+header{background:var(--blue);color:#fff;padding:14px 24px;display:flex;gap:20px;align-items:center;position:sticky;top:0;z-index:5}
+header .logo{font-size:24px;font-weight:900}header .logo span{color:#7fd4ae}
+header nav a{color:#fff;text-decoration:none;margin-right:16px;font-weight:700}
+header nav a.active{border-bottom:3px solid #7fd4ae}
+header .right{margin-left:auto;font-size:14px}
+.banner{background:#e3f2ec;padding:10px 24px;font-weight:700;color:#0b5f45}
+main{padding:20px 24px;max-width:1200px;margin:auto}
+h1{font-size:26px;margin:6px 0 4px}h2{font-size:20px;margin-top:28px}.muted{color:#666}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card .num{font-size:30px;font-weight:900;color:var(--blue)}
+.card .lbl{color:#666;font-size:14px}
+.card.green .num{color:var(--teal)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;align-items:center}
+input,select,button,textarea{padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+button{background:var(--blue);color:#fff;border:none;cursor:pointer;font-weight:700}
+button.secondary{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+button.teal{background:var(--teal)}
+button.danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+button.small{padding:6px 10px;font-size:13px}
+button:disabled{background:#ccc;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;font-size:14px;vertical-align:top}
+th{background:var(--grey)}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:#f2f6f9}
+.status{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.status.ACTIVE,.status.APPROVED,.status.VERIFIED,.status.SETTLED{background:#e3f2ec;color:#0b5f45}
+.status.SUBMITTED{background:#e3edf7;color:var(--blue)}
+.status.UNDER_REVIEW{background:#fff3cd;color:var(--amber)}
+.status.REJECTED,.status.CANCELLED,.status.EXPIRED{background:#fdecea;color:var(--red)}
+.status.PENDING{background:#fff3cd;color:var(--amber)}
+.login{max-width:440px;margin:40px auto;border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.login input{width:100%;margin:8px 0}
+.error{color:var(--red);background:#fdecea;padding:10px;border-radius:8px;font-size:14px;margin:8px 0}
+.success{color:#0b5f45;background:#e3f2ec;padding:12px;border-radius:8px;font-size:14px;margin:8px 0;border:1px solid #bfe3d2}
+.pager{margin:16px 0;color:#666}.hidden{display:none}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px}
+.formgrid label{font-weight:700;font-size:13px;display:block;margin-bottom:4px}
+.formgrid input,.formgrid select,.formgrid textarea{width:100%}
+footer{padding:20px 24px;color:#888;font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+.kv{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--grey);margin:12px 0}
+.kv div{padding:3px 0}
+</style></head><body>
+<header><div class="logo">Insure<span>Pro</span></div><nav id="nav">
+<a href="#/dashboard" data-v="dashboard">Dashboard</a><a href="#/customers" data-v="customers">Customers</a>
+<a href="#/products" data-v="products">Products</a><a href="#/policies" data-v="policies">Policies</a>
+<a href="#/claims" data-v="claims">Claims</a><a href="#/documents" data-v="documents">Documents</a>
+<a href="#/login" data-v="login" id="logoutLink">Logout</a></nav><div class="right" id="who">Not signed in · Demo (no backend needed)</div></header>
+<div class="banner">Internal admin console · Insurance Policy &amp; Claims Administration · Bengaluru</div>
+<main id="app"></main>
+<footer>InsurePro — Insurance Policy and Claims Administration System. Demo mirrors the Angular frontend screens with the same data as the Spring Boot + MySQL backend. L&amp;T EduTech — Web design and development, Group 28. No JWT — simple demo login only.</footer>
+<script>
+/* ---------- Canonical sample data (from the brief) ---------- */
+const CUSTOMERS=[
+{id:"CUST-001",name:"Ramesh Kumar",email:"ramesh.kumar@gmail.com",phone:"9845012345",area:"Jayanagar",city:"Bengaluru",dob:"1985-03-12"},
+{id:"CUST-002",name:"Anitha Rao",email:"anitha.rao@gmail.com",phone:"9845098765",area:"Koramangala",city:"Bengaluru",dob:"1990-07-25"},
+{id:"CUST-003",name:"Suresh Nair",email:"suresh.nair@gmail.com",phone:"9845551234",area:"HSR Layout",city:"Bengaluru",dob:"1978-11-08"},
+{id:"CUST-004",name:"Divya Shetty",email:"divya.shetty@gmail.com",phone:"9845667890",area:"Malleshwaram",city:"Bengaluru",dob:"1995-01-30"},
+{id:"CUST-005",name:"Arjun Mehta",email:"arjun.mehta@gmail.com",phone:"9845778901",area:"Indiranagar",city:"Bengaluru",dob:"1988-06-17"}];
+const PRODUCTS=[
+{id:"PROD-01",name:"Health Shield",type:"Health",basePremium:12000,status:"ACTIVE"},
+{id:"PROD-02",name:"Motor Secure",type:"Motor",basePremium:8000,status:"ACTIVE"},
+{id:"PROD-03",name:"Life Secure",type:"Life",basePremium:20000,status:"ACTIVE"},
+{id:"PROD-04",name:"Travel Safe",type:"Travel",basePremium:3000,status:"ACTIVE"},
+{id:"PROD-05",name:"Home Protect",type:"Home",basePremium:15000,status:"ACTIVE"}];
+const POLICIES=[
+{id:"POL-1001",customerId:"CUST-001",productId:"PROD-01",start:"2026-01-01",end:"2027-01-01",premium:12500,sumInsured:500000,status:"ACTIVE"},
+{id:"POL-1002",customerId:"CUST-001",productId:"PROD-02",start:"2026-02-01",end:"2027-02-01",premium:8500,sumInsured:800000,status:"ACTIVE"},
+{id:"POL-1003",customerId:"CUST-002",productId:"PROD-03",start:"2026-01-15",end:"2027-01-15",premium:24000,sumInsured:1000000,status:"ACTIVE"},
+{id:"POL-1004",customerId:"CUST-003",productId:"PROD-01",start:"2026-03-01",end:"2027-03-01",premium:15000,sumInsured:500000,status:"ACTIVE"},
+{id:"POL-1005",customerId:"CUST-004",productId:"PROD-02",start:"2026-02-15",end:"2027-02-15",premium:7200,sumInsured:600000,status:"ACTIVE"},
+{id:"POL-1006",customerId:"CUST-005",productId:"PROD-04",start:"2025-01-01",end:"2026-01-01",premium:3500,sumInsured:300000,status:"EXPIRED"}];
+const CLAIMS=[
+{id:"CLM-2001",policyId:"POL-1001",incidentDate:"2026-02-10",claimDate:"2026-02-12",claimed:45000,approved:40000,status:"APPROVED",remarks:"Hospitalisation expenses for surgery."},
+{id:"CLM-2002",policyId:"POL-1002",incidentDate:"2026-03-05",claimDate:"2026-03-06",claimed:120000,approved:120000,status:"SETTLED",remarks:"Motor accident repair claim, fully settled."},
+{id:"CLM-2003",policyId:"POL-1004",incidentDate:"2026-04-15",claimDate:"2026-04-16",claimed:25000,approved:0,status:"UNDER_REVIEW",remarks:"Health claim under review by the claims team."},
+{id:"CLM-2004",policyId:"POL-1003",incidentDate:"2026-05-20",claimDate:"2026-05-21",claimed:500000,approved:0,status:"SUBMITTED",remarks:"Life insurance claim submitted, documents pending."},
+{id:"CLM-2005",policyId:"POL-1005",incidentDate:"2026-06-01",claimDate:"2026-06-02",claimed:15000,approved:0,status:"REJECTED",remarks:"Motor claim rejected: damage not covered under the policy."}];
+const DOCS=[
+{id:"DOC-01",claimId:"CLM-2001",type:"Hospital Bill",reference:"HOSP-2026-0112",received:"2026-02-13",status:"VERIFIED"},
+{id:"DOC-02",claimId:"CLM-2001",type:"Discharge Summary",reference:"DS-2026-045",received:"2026-02-14",status:"VERIFIED"},
+{id:"DOC-03",claimId:"CLM-2002",type:"Police FIR",reference:"FIR-2026-7781",received:"2026-03-07",status:"VERIFIED"},
+{id:"DOC-04",claimId:"CLM-2002",type:"Repair Estimate",reference:"REP-2026-220",received:"2026-03-08",status:"VERIFIED"},
+{id:"DOC-05",claimId:"CLM-2003",type:"Prescription",reference:"RX-2026-091",received:"2026-04-17",status:"PENDING"},
+{id:"DOC-06",claimId:"CLM-2004",type:"Death Certificate",reference:"DC-2026-332",received:"2026-05-22",status:"PENDING"}];
+const USERS=[{email:"admin@insurepro.in",pass:"admin123",role:"Admin"},{email:"agent@insurepro.in",pass:"agent123",role:"Agent"}];
+const CLAIM_FLOW={SUBMITTED:["UNDER_REVIEW"],UNDER_REVIEW:["APPROVED","REJECTED"],APPROVED:["SETTLED"],REJECTED:[],SETTLED:[]};
+
+let user=null, notice="", noticeKind="success", noticeShown=false;
+let polPage=1, polSearch="", polType="All", polStatus="All";
+let custSearch="", prodSearch="", claimStatus="All", docFilter="All";
+let custEditId=null, prodEditId=null, showCustForm=false, showProdForm=false, showPolForm=false, showClaimForm=false;
+let lastCreatedPolicy=null, lastPolForm=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const inr=n=>"₹"+Number(n).toLocaleString("en-IN");
+const custName=id=>(CUSTOMERS.find(c=>c.id===id)||{}).name||id;
+const prodName=id=>(PRODUCTS.find(p=>p.id===id)||{}).name||id;
+const prodType=id=>(PRODUCTS.find(p=>p.id===id)||{}).type||"";
+const polClaims=pid=>CLAIMS.filter(c=>c.policyId===pid);
+const claimDocs=cid=>DOCS.filter(d=>d.claimId===cid);
+function setNotice(msg,kind){notice=msg;noticeKind=kind||"success";noticeShown=false;}
+function noticeHtml(){if(!notice)return"";const h=noticeKind==="error"?`<div class="error">${esc(notice)}</div>`:`<div class="success">${esc(notice)}</div>`;if(noticeShown){notice="";noticeShown=false;}else{noticeShown=true;}return h;}
+function statusBadge(s){return `<span class="status ${s}">${s.replaceAll("_"," ")}</span>`;}
+
+/* ---------- Login ---------- */
+function doLogin(){
+ const e=$("em").value.trim(), p=$("pw").value, err=$("err");
+ if(!e||!p){err.innerHTML='<div class="error">Email and password are required.</div>';return;}
+ const u=USERS.find(x=>x.email===e&&x.pass===p);
+ if(!u){err.innerHTML='<div class="error">Invalid credentials — please check your email and password and try again.</div>';return;}
+ user=u; $("who").textContent="Signed in as "+u.role+" · "+u.email;
+ location.hash="#/dashboard"; render();
+}
+function doLogout(){user=null;$("who").textContent="Not signed in · Demo (no backend needed)";location.hash="#/login";render();}
+
+/* ---------- Dashboard ---------- */
+function viewDashboard(){
+ const byStatus={SUBMITTED:0,UNDER_REVIEW:0,APPROVED:0,REJECTED:0,SETTLED:0};
+ CLAIMS.forEach(c=>byStatus[c.status]++);
+ const pending=DOCS.filter(d=>d.status==="PENDING");
+ const active=POLICIES.filter(p=>p.status==="ACTIVE").length;
+ return `<h1>Operations Dashboard</h1><p class="muted">Welcome back, ${esc(user.role)} · InsurePro Admin Console · 7 Dec 2026</p>${noticeHtml()}
+ <div class="cards">
+ <div class="card"><div class="num">${CUSTOMERS.length}</div><div class="lbl">Customers</div></div>
+ <div class="card"><div class="num">${PRODUCTS.length}</div><div class="lbl">Products</div></div>
+ <div class="card"><div class="num">${POLICIES.length}</div><div class="lbl">Policies (${active} Active)</div></div>
+ <div class="card"><div class="num">${CLAIMS.length}</div><div class="lbl">Claims</div></div>
+ <div class="card green"><div class="num">${pending.length}</div><div class="lbl">Pending Documents</div></div></div>
+ <h2>Claims by Status</h2>
+ <table><tr><th>Status</th><th>Count</th></tr>${Object.entries(byStatus).map(([s,n])=>`<tr><td>${statusBadge(s)}</td><td><b>${n}</b></td></tr>`).join("")}</table>
+ <h2>Pending Documents</h2>
+ <table><tr><th>Document</th><th>Claim</th><th>Type</th><th>Reference</th><th>Received</th><th>Status</th></tr>
+ ${pending.map(d=>`<tr><td>${d.id}</td><td>${d.claimId}</td><td>${d.type}</td><td>${d.reference}</td><td>${d.received}</td><td>${statusBadge(d.status)}</td></tr>`).join("")}</table>
+ <h2>Recent Claims</h2>
+ <table><tr><th>Claim</th><th>Policy</th><th>Incident Date</th><th>Claimed</th><th>Approved</th><th>Status</th></tr>
+ ${CLAIMS.map(c=>`<tr><td>${c.id}</td><td>${c.policyId}</td><td>${c.incidentDate}</td><td>${inr(c.claimed)}</td><td>${inr(c.approved)}</td><td>${statusBadge(c.status)}</td></tr>`).join("")}</table>`;
+}
+
+/* ---------- Customers ---------- */
+function custRows(list){return list.map(c=>`<tr><td>${c.id}</td><td>${c.name}</td><td>${c.email}</td><td>${c.phone}</td><td>${c.area}, ${c.city}</td><td>${c.dob}</td>
+ <td><button class="small secondary" onclick="event.stopPropagation();openCustForm('${c.id}')">Edit</button>
+ <button class="small danger" onclick="event.stopPropagation();deleteCustomer('${c.id}')">Delete</button></td></tr>`).join("");}
+function viewCustomers(){
+ const list=CUSTOMERS.filter(c=>(c.id+" "+c.name+" "+c.email+" "+c.phone+" "+c.area+" "+c.city).toLowerCase().includes(custSearch.toLowerCase()));
+ let form="";
+ if(showCustForm){
+  const c=custEditId?CUSTOMERS.find(x=>x.id===custEditId):{id:"",name:"",email:"",phone:"",area:"",city:"Bengaluru",dob:""};
+  form=`<h2>${custEditId?"Edit Customer":"Add Customer"}</h2><div id="cerr"></div>
+  <div class="formgrid">
+  <div><label>Customer ID</label><input id="cf-id" value="${esc(c.id)}" ${custEditId?"disabled":""} placeholder="CUST-006"></div>
+  <div><label>Full Name *</label><input id="cf-name" value="${esc(c.name)}"></div>
+  <div><label>Email *</label><input id="cf-email" value="${esc(c.email)}"></div>
+  <div><label>Phone *</label><input id="cf-phone" value="${esc(c.phone)}"></div>
+  <div><label>Area</label><input id="cf-area" value="${esc(c.area)}"></div>
+  <div><label>City</label><input id="cf-city" value="${esc(c.city)}"></div>
+  <div><label>Date of Birth</label><input id="cf-dob" type="date" value="${esc(c.dob)}"></div></div>
+  <div style="margin-top:12px"><button onclick="saveCustomer()">Save Customer</button> <button class="secondary" onclick="showCustForm=false;custEditId=null;render()">Cancel</button></div>`;
+ }
+ return `<h1>Customer Master</h1><p class="muted">Search, add, edit and delete customers · ${CUSTOMERS.length} customers</p>${noticeHtml()}
+ <div class="toolbar"><input id="cq" placeholder="Search name, email, phone…" value="${esc(custSearch)}" oninput="custSearch=this.value;renderCustTable()">
+ <button class="secondary" onclick="openCustForm(null)">+ Add Customer</button></div>
+ <table><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>DOB</th><th>Actions</th></tr><tbody id="ctb">${custRows(list)}</tbody></table>
+ <div class="pager">Showing 1–${list.length} of ${CUSTOMERS.length} customers</div>${form}`;
+}
+function renderCustTable(){const list=CUSTOMERS.filter(c=>(c.id+" "+c.name+" "+c.email+" "+c.phone+" "+c.area+" "+c.city).toLowerCase().includes(custSearch.toLowerCase()));$("ctb").innerHTML=custRows(list)||'<tr><td colspan="7">No customers match.</td></tr>';}
+function openCustForm(id){custEditId=id;showCustForm=true;render();if(id)setTimeout(()=>$("cf-name")&&$("cf-name").focus(),0);}
+function saveCustomer(){
+ const id=custEditId||$("cf-id").value.trim(), name=$("cf-name").value.trim(), email=$("cf-email").value.trim(), phone=$("cf-phone").value.trim();
+ const err=$("cerr");
+ if(!name||!email||!phone){err.innerHTML='<div class="error">Name, email and phone are required.</div>';return;}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.innerHTML='<div class="error">Please enter a valid email address.</div>';return;}
+ if(!/^\d{10}$/.test(phone)){err.innerHTML='<div class="error">Phone must be 10 digits.</div>';return;}
+ if(!custEditId&&CUSTOMERS.some(c=>c.id===id)){err.innerHTML='<div class="error">Customer ID '+esc(id)+' already exists.</div>';return;}
+ const rec={id,name,email,phone,area:$("cf-area").value.trim(),city:$("cf-city").value.trim()||"Bengaluru",dob:$("cf-dob").value};
+ if(custEditId){Object.assign(CUSTOMERS.find(x=>x.id===custEditId),rec);setNotice("Customer "+id+" updated successfully.");}
+ else{CUSTOMERS.push(rec);setNotice("Customer "+id+" ("+name+") added successfully.");}
+ showCustForm=false;custEditId=null;render();
+}
+function deleteCustomer(id){
+ if(POLICIES.some(p=>p.customerId===id)){setNotice("Cannot delete customer "+id+" — this customer has existing policies. Cancel the policies first.","error");render();return;}
+ const i=CUSTOMERS.findIndex(c=>c.id===id);CUSTOMERS.splice(i,1);setNotice("Customer "+id+" deleted successfully.");render();
+}
+
+/* ---------- Products ---------- */
+function prodRows(list){return list.map(p=>`<tr><td>${p.id}</td><td>${p.name}</td><td>${p.type}</td><td>${inr(p.basePremium)}</td><td>${statusBadge(p.status)}</td>
+ <td><button class="small secondary" onclick="openProdForm('${p.id}')">Edit</button>
+ <button class="small danger" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join("");}
+function viewProducts(){
+ const list=PRODUCTS.filter(p=>(p.id+" "+p.name+" "+p.type).toLowerCase().includes(prodSearch.toLowerCase()));
+ let form="";
+ if(showProdForm){
+  const p=prodEditId?PRODUCTS.find(x=>x.id===prodEditId):{id:"",name:"",type:"Health",basePremium:"",status:"ACTIVE"};
+  form=`<h2>${prodEditId?"Edit Product":"Add Product"}</h2><div id="perr"></div>
+  <div class="formgrid">
+  <div><label>Product ID</label><input id="pf-id" value="${esc(p.id)}" ${prodEditId?"disabled":""} placeholder="PROD-06"></div>
+  <div><label>Product Name *</label><input id="pf-name" value="${esc(p.name)}"></div>
+  <div><label>Type *</label><select id="pf-type">${["Health","Motor","Life","Travel","Home"].map(t=>`<option ${p.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+  <div><label>Base Premium (₹) *</label><input id="pf-prem" type="number" value="${p.basePremium}"></div>
+  <div><label>Status</label><select id="pf-status"><option ${p.status==="ACTIVE"?"selected":""}>ACTIVE</option><option ${p.status==="INACTIVE"?"selected":""}>INACTIVE</option></select></div></div>
+  <div style="margin-top:12px"><button onclick="saveProduct()">Save Product</button> <button class="secondary" onclick="showProdForm=false;prodEditId=null;render()">Cancel</button></div>`;
+ }
+ return `<h1>Product Master</h1><p class="muted">Insurance products · ${PRODUCTS.length} products</p>${noticeHtml()}
+ <div class="toolbar"><input id="pq" placeholder="Search product name or type…" value="${esc(prodSearch)}" oninput="prodSearch=this.value;renderProdTable()">
+ <button class="secondary" onclick="openProdForm(null)">+ Add Product</button></div>
+ <table><tr><th>ID</th><th>Product</th><th>Type</th><th>Base Premium</th><th>Status</th><th>Actions</th></tr><tbody id="ptb">${prodRows(list)}</tbody></table>
+ <div class="pager">Showing 1–${list.length} of ${PRODUCTS.length} products</div>${form}`;
+}
+function renderProdTable(){const list=PRODUCTS.filter(p=>(p.id+" "+p.name+" "+p.type).toLowerCase().includes(prodSearch.toLowerCase()));$("ptb").innerHTML=prodRows(list)||'<tr><td colspan="6">No products match.</td></tr>';}
+function openProdForm(id){prodEditId=id;showProdForm=true;render();}
+function saveProduct(){
+ const id=prodEditId||$("pf-id").value.trim(), name=$("pf-name").value.trim(), prem=Number($("pf-prem").value);
+ const err=$("perr");
+ if(!name){err.innerHTML='<div class="error">Product name is required.</div>';return;}
+ if(!(prem>0)){err.innerHTML='<div class="error">Base premium must be greater than 0.</div>';return;}
+ if(!prodEditId&&PRODUCTS.some(p=>p.id===id)){err.innerHTML='<div class="error">Product ID '+esc(id)+' already exists.</div>';return;}
+ const rec={id,name,type:$("pf-type").value,basePremium:prem,status:$("pf-status").value};
+ if(prodEditId){Object.assign(PRODUCTS.find(x=>x.id===prodEditId),rec);setNotice("Product "+id+" updated successfully.");}
+ else{PRODUCTS.push(rec);setNotice("Product "+id+" ("+name+") added successfully.");}
+ showProdForm=false;prodEditId=null;render();
+}
+function deleteProduct(id){
+ if(POLICIES.some(p=>p.productId===id)){setNotice("Cannot delete product "+id+" — existing policies use this product.","error");render();return;}
+ const i=PRODUCTS.findIndex(p=>p.id===id);PRODUCTS.splice(i,1);setNotice("Product "+id+" deleted successfully.");render();
+}
+
+
+/* ---------- Policies ---------- */
+function polRows(list){return list.map(p=>`<tr class="clickable" onclick="location.hash='#/policies/${p.id}'"><td>${p.id}</td><td>${custName(p.customerId)}</td><td>${prodName(p.productId)}</td><td>${prodType(p.productId)}</td><td>${p.start} → ${p.end}</td><td>${inr(p.premium)}</td><td>${inr(p.sumInsured)}</td><td>${statusBadge(p.status)}</td>
+ <td><button class="small secondary" onclick="event.stopPropagation();location.hash='#/policies/${p.id}'">View</button>
+ ${p.status==="ACTIVE"?`<button class="small danger" onclick="event.stopPropagation();cancelPolicy('${p.id}')">Cancel</button>`:""}
+ <button class="small danger" onclick="event.stopPropagation();deletePolicy('${p.id}')">Delete</button></td></tr>`).join("");}
+function viewPolicies(){
+ const q=polSearch.toLowerCase();
+ const list=POLICIES.filter(p=>(polType==="All"||prodType(p.productId)===polType)&&(polStatus==="All"||p.status===polStatus)&&
+  (p.id+" "+custName(p.customerId)+" "+prodName(p.productId)+" "+prodType(p.productId)).toLowerCase().includes(q));
+ const per=5, pages=Math.max(1,Math.ceil(list.length/per));
+ if(polPage>pages)polPage=pages;
+ const page=list.slice((polPage-1)*per,polPage*per);
+ let form="";
+ if(showPolForm){
+  const f=lastPolForm||{customerId:"CUST-005",productId:"PROD-01",start:"2026-07-01",end:"2027-07-01",premium:"18000",sumInsured:"600000"};
+  form=`<h2>Create Policy — Policy Registration</h2><div id="polerr"></div>
+  <div class="formgrid">
+  <div><label>Customer *</label><select id="pol-cust">${CUSTOMERS.map(c=>`<option value="${c.id}" ${f.customerId===c.id?"selected":""}>${c.id} — ${c.name}</option>`).join("")}</select></div>
+  <div><label>Product *</label><select id="pol-prod">${PRODUCTS.map(p=>`<option value="${p.id}" ${f.productId===p.id?"selected":""}>${p.id} — ${p.name} (${p.type})</option>`).join("")}</select></div>
+  <div><label>Start Date *</label><input id="pol-start" type="date" value="${f.start}"></div>
+  <div><label>End Date *</label><input id="pol-end" type="date" value="${f.end}"></div>
+  <div><label>Premium (₹) *</label><input id="pol-prem" type="number" value="${f.premium}"></div>
+  <div><label>Sum Insured (₹) *</label><input id="pol-sum" type="number" value="${f.sumInsured}"></div></div>
+  <div style="margin-top:12px"><button onclick="savePolicy()">Save Policy</button> <button class="secondary" onclick="showPolForm=false;lastCreatedPolicy=null;render()">Cancel</button></div>
+  ${lastCreatedPolicy?`<div class="success" style="margin-top:12px">Policy <b>${lastCreatedPolicy.id}</b> created successfully for ${custName(lastCreatedPolicy.customerId)} — ${prodName(lastCreatedPolicy.productId)} · Premium ${inr(lastCreatedPolicy.premium)} · Sum Insured ${inr(lastCreatedPolicy.sumInsured)} · ${lastCreatedPolicy.start} → ${lastCreatedPolicy.end}</div>
+  <h3>Newly Saved Record</h3><table><tr><th>Policy</th><th>Customer</th><th>Product</th><th>Period</th><th>Premium</th><th>Sum Insured</th><th>Status</th></tr>
+  <tr><td>${lastCreatedPolicy.id}</td><td>${custName(lastCreatedPolicy.customerId)}</td><td>${prodName(lastCreatedPolicy.productId)}</td><td>${lastCreatedPolicy.start} → ${lastCreatedPolicy.end}</td><td>${inr(lastCreatedPolicy.premium)}</td><td>${inr(lastCreatedPolicy.sumInsured)}</td><td>${statusBadge(lastCreatedPolicy.status)}</td></tr></table>`:""}`;
+ }
+ return `<h1>Policies</h1><p class="muted">Click a row for Policy Details · ${POLICIES.length} policies</p>${noticeHtml()}
+ <div class="toolbar"><input id="polq" placeholder="Search policy, customer, product…" value="${esc(polSearch)}" oninput="polSearch=this.value;polPage=1;renderPolTable()">
+ <select onchange="polType=this.value;polPage=1;renderPolTable()"><option>All</option>${["Health","Motor","Life","Travel","Home"].map(t=>`<option ${polType===t?"selected":""}>${t}</option>`).join("")}</select>
+ <select onchange="polStatus=this.value;polPage=1;renderPolTable()"><option>All</option>${["ACTIVE","EXPIRED","CANCELLED"].map(s=>`<option ${polStatus===s?"selected":""}>${s}</option>`).join("")}</select>
+ <button class="secondary" onclick="showPolForm=true;lastCreatedPolicy=null;render()">+ Create Policy</button></div>
+ <table><tr><th>Policy</th><th>Customer</th><th>Product</th><th>Type</th><th>Period</th><th>Premium</th><th>Sum Insured</th><th>Status</th><th>Actions</th></tr><tbody id="polb">${polRows(page)}</tbody></table>
+ <div class="pager">Showing ${page.length?((polPage-1)*per+1):0}–${(polPage-1)*per+page.length} of ${list.length} policies · Page ${polPage} of ${pages} · 5 per page
+ ${polPage>1?`<button class="small secondary" onclick="polPage--;render()">← Prev</button>`:""} ${polPage<pages?`<button class="small secondary" onclick="polPage++;render()">Next →</button>`:""}</div>${form}`;
+}
+function renderPolTable(){
+ const q=polSearch.toLowerCase();
+ const list=POLICIES.filter(p=>(polType==="All"||prodType(p.productId)===polType)&&(polStatus==="All"||p.status===polStatus)&&
+  (p.id+" "+custName(p.customerId)+" "+prodName(p.productId)+" "+prodType(p.productId)).toLowerCase().includes(q));
+ const per=5, pages=Math.max(1,Math.ceil(list.length/per));
+ if(polPage>pages)polPage=pages;
+ const page=list.slice((polPage-1)*per,polPage*per);
+ $("polb").innerHTML=polRows(page)||'<tr><td colspan="9">No policies match.</td></tr>';
+}
+function savePolicy(){
+ const cid=$("pol-cust").value, pid=$("pol-prod").value, start=$("pol-start").value, end=$("pol-end").value;
+ const prem=Number($("pol-prem").value), sum=Number($("pol-sum").value), err=$("polerr");
+ lastPolForm={customerId:cid,productId:pid,start,end,premium:$("pol-prem").value,sumInsured:$("pol-sum").value};
+ if(!start||!end){err.innerHTML='<div class="error">Start date and end date are required.</div>';return;}
+ if(!(prem>0)){err.innerHTML='<div class="error">Premium must be greater than 0.</div>';return;}
+ if(!(sum>prem)){err.innerHTML='<div class="error">Sum insured must be greater than the premium.</div>';return;}
+ if(!(end>start)){err.innerHTML='<div class="error">End date must be after the start date.</div>';return;}
+ const n=Math.max(...POLICIES.map(p=>Number(p.id.slice(4))))+1;
+ const rec={id:"POL-"+n,customerId:cid,productId:pid,start,end,premium:prem,sumInsured:sum,status:"ACTIVE"};
+ POLICIES.push(rec); lastCreatedPolicy=rec;
+ setNotice("Policy "+rec.id+" created successfully for "+custName(cid)+" — "+prodName(pid)+".");
+ render();
+}
+function cancelPolicy(id){
+ const p=POLICIES.find(x=>x.id===id); if(!p)return;
+ p.status="CANCELLED"; setNotice("Policy "+id+" status changed to CANCELLED. History retained — claims and documents are still linked."); render();
+}
+function deletePolicy(id){
+ if(polClaims(id).length){setNotice("Cannot delete policy "+id+" — it has "+polClaims(id).length+" claim(s) linked. Cancel the policy instead; history is retained.","error");render();return;}
+ const i=POLICIES.findIndex(p=>p.id===id);POLICIES.splice(i,1);setNotice("Policy "+id+" deleted successfully.");render();
+}
+function viewPolicyDetail(id){
+ const p=POLICIES.find(x=>x.id===id); if(!p)return `<h1>Policy not found</h1><p><a href="#/policies">← Back to Policies</a></p>`;
+ const c=CUSTOMERS.find(x=>x.id===p.customerId), pr=PRODUCTS.find(x=>x.id===p.productId);
+ const claims=polClaims(id);
+ const docs=claims.flatMap(cl=>claimDocs(cl.id));
+ return `<h1>Policy Details — ${p.id}</h1><p><a href="#/policies">← Back to Policies</a></p>${noticeHtml()}
+ <div class="kv"><div><b>Customer:</b> ${c?c.name+" ("+c.id+")":"—"} · ${c?c.email+" · "+c.phone:""}</div>
+ <div><b>Product:</b> ${pr?pr.name+" ("+pr.id+", "+pr.type+")":"—"}</div>
+ <div><b>Period:</b> ${p.start} → ${p.end}</div>
+ <div><b>Premium:</b> ${inr(p.premium)} &nbsp; <b>Sum Insured:</b> ${inr(p.sumInsured)}</div>
+ <div><b>Status:</b> ${statusBadge(p.status)}</div></div>
+ ${p.status==="ACTIVE"?`<button class="danger" onclick="cancelPolicy('${p.id}')">Cancel Policy</button> <button class="danger" onclick="deletePolicy('${p.id}')">Delete Policy</button>`:""}
+ <h2>Claims on this Policy (${claims.length})</h2>
+ ${claims.length?`<table><tr><th>Claim</th><th>Incident Date</th><th>Claimed</th><th>Approved</th><th>Status</th></tr>${claims.map(cl=>`<tr><td><a href="#/claims/${cl.id}">${cl.id}</a></td><td>${cl.incidentDate}</td><td>${inr(cl.claimed)}</td><td>${inr(cl.approved)}</td><td>${statusBadge(cl.status)}</td></tr>`).join("")}</table>`:"<p class='muted'>No claims on this policy.</p>"}
+ <h2>Documents on these Claims (${docs.length})</h2>
+ ${docs.length?`<table><tr><th>Document</th><th>Claim</th><th>Type</th><th>Reference</th><th>Received</th><th>Status</th></tr>${docs.map(d=>`<tr><td>${d.id}</td><td>${d.claimId}</td><td>${d.type}</td><td>${d.reference}</td><td>${d.received}</td><td>${statusBadge(d.status)}</td></tr>`).join("")}</table>`:"<p class='muted'>No documents yet.</p>"}`;
+}
+
+/* ---------- Claims ---------- */
+function claimRows(list){return list.map(c=>`<tr class="clickable" onclick="location.hash='#/claims/${c.id}'"><td>${c.id}</td><td>${c.policyId}</td><td>${custName((POLICIES.find(p=>p.id===c.policyId)||{}).customerId)}</td><td>${c.incidentDate}</td><td>${c.claimDate}</td><td>${inr(c.claimed)}</td><td>${inr(c.approved)}</td><td>${statusBadge(c.status)}</td>
+ <td>${CLAIM_FLOW[c.status].map(s=>`<button class="small teal" onclick="event.stopPropagation();updateClaimStatus('${c.id}','${s}')">${s==="UNDER_REVIEW"?"Move to Under Review":s==="APPROVED"?"Approve":s==="REJECTED"?"Reject":"Mark Settled"}</button>`).join(" ")}</td></tr>`).join("");}
+function viewClaims(){
+ const list=CLAIMS.filter(c=>claimStatus==="All"||c.status===claimStatus);
+ let form="";
+ if(showClaimForm){
+  form=`<h2>Claim Registration</h2><div id="clerr"></div>
+  <div class="formgrid">
+  <div><label>Policy *</label><select id="cl-pol" onchange="showPolDates()">${POLICIES.map(p=>`<option value="${p.id}">${p.id} — ${custName(p.customerId)} · ${prodName(p.productId)} (${p.start} → ${p.end})</option>`).join("")}</select>
+  <div class="muted" id="poldates" style="font-size:13px;margin-top:4px"></div></div>
+  <div><label>Incident Date *</label><input id="cl-inc" type="date" value="2026-07-10"></div>
+  <div><label>Claim Date *</label><input id="cl-date" type="date" value="2026-07-11"></div>
+  <div><label>Claimed Amount (₹) *</label><input id="cl-amt" type="number" value="20000"></div>
+  <div><label>Remarks</label><textarea id="cl-rem" rows="2">Treatment at hospital</textarea></div></div>
+  <div style="margin-top:12px"><button onclick="saveClaim()">Register Claim</button> <button class="secondary" onclick="showClaimForm=false;render()">Cancel</button></div>`;
+ }
+ return `<h1>Claims</h1><p class="muted">Register claims and update claim status · ${CLAIMS.length} claims</p>${noticeHtml()}
+ <div class="toolbar"><select onchange="claimStatus=this.value;render()"><option>All</option>${["SUBMITTED","UNDER_REVIEW","APPROVED","REJECTED","SETTLED"].map(s=>`<option ${claimStatus===s?"selected":""}>${s}</option>`).join("")}</select>
+ <button class="secondary" onclick="showClaimForm=true;render();setTimeout(showPolDates,0)">+ Register Claim</button></div>
+ <table><tr><th>Claim</th><th>Policy</th><th>Customer</th><th>Incident Date</th><th>Claim Date</th><th>Claimed</th><th>Approved</th><th>Status</th><th>Update Status</th></tr><tbody>${claimRows(list)}</tbody></table>
+ <div class="pager">Showing 1–${list.length} of ${CLAIMS.length} claims · Status flow: SUBMITTED → UNDER_REVIEW → APPROVED / REJECTED → SETTLED</div>${form}`;
+}
+function showPolDates(){const p=POLICIES.find(x=>x.id===$("cl-pol").value);if(p)$("poldates").textContent="Policy period: "+p.start+" → "+p.end+" — incident date must fall within this period.";}
+function saveClaim(){
+ const pid=$("cl-pol").value, inc=$("cl-inc").value, dt=$("cl-date").value, amt=Number($("cl-amt").value), rem=$("cl-rem").value.trim();
+ const err=$("clerr"), p=POLICIES.find(x=>x.id===pid);
+ if(!inc||!dt){err.innerHTML='<div class="error">Incident date and claim date are required.</div>';return;}
+ if(inc<p.start||inc>p.end){err.innerHTML='<div class="error">Incident date '+inc+' is outside the policy period '+p.start+' → '+p.end+'. Please pick a date within the policy period.</div>';return;}
+ if(!(amt>0)){err.innerHTML='<div class="error">Claimed amount must be greater than 0.</div>';return;}
+ const n=Math.max(...CLAIMS.map(c=>Number(c.id.slice(4))))+1;
+ CLAIMS.push({id:"CLM-"+n,policyId:pid,incidentDate:inc,claimDate:dt,claimed:amt,approved:0,status:"SUBMITTED",remarks:rem});
+ setNotice("Claim CLM-"+n+" registered successfully for policy "+pid+" — status SUBMITTED.");
+ showClaimForm=false;render();
+}
+function updateClaimStatus(id,next){
+ const c=CLAIMS.find(x=>x.id===id); if(!c)return;
+ const old=c.status; c.status=next;
+ if(next==="SETTLED"&&!c.approved)c.approved=c.claimed;
+ setNotice("Claim "+id+" status updated from "+old+" to "+next+"."); render();
+}
+function viewClaimDetail(id){
+ const c=CLAIMS.find(x=>x.id===id); if(!c)return `<h1>Claim not found</h1><p><a href="#/claims">← Back to Claims</a></p>`;
+ const p=POLICIES.find(x=>x.id===c.policyId), docs=claimDocs(id);
+ return `<h1>Claim Details — ${c.id}</h1><p><a href="#/claims">← Back to Claims</a></p>${noticeHtml()}
+ <div class="kv"><div><b>Policy:</b> ${c.policyId} · ${p?custName(p.customerId)+" — "+prodName(p.productId):""}</div>
+ <div><b>Incident Date:</b> ${c.incidentDate} &nbsp; <b>Claim Date:</b> ${c.claimDate}</div>
+ <div><b>Claimed Amount:</b> ${inr(c.claimed)} &nbsp; <b>Approved Amount:</b> ${inr(c.approved)}</div>
+ <div><b>Status:</b> ${statusBadge(c.status)}</div><div><b>Remarks:</b> ${esc(c.remarks)}</div></div>
+ <h2>Update Status</h2><p>${CLAIM_FLOW[c.status].length?CLAIM_FLOW[c.status].map(s=>`<button class="teal" onclick="updateClaimStatus('${c.id}','${s}')">${s==="UNDER_REVIEW"?"Move to Under Review":s==="APPROVED"?"Approve":s==="REJECTED"?"Reject":"Mark Settled"}</button> `).join(""):"<span class='muted'>This claim is in a terminal state ("+c.status+"). No further status change.</span>"}</p>
+ <h2>Claim Documents (${docs.length})</h2>
+ ${docs.length?`<table><tr><th>Document</th><th>Type</th><th>Reference</th><th>Received</th><th>Verification Status</th></tr>${docs.map(d=>`<tr><td>${d.id}</td><td>${d.type}</td><td>${d.reference}</td><td>${d.received}</td><td>${statusBadge(d.status)}</td></tr>`).join("")}</table>`:"<p class='muted'>No documents attached to this claim yet.</p>"}`;
+}
+
+/* ---------- Documents ---------- */
+function docRows(list){return list.map(d=>`<tr><td>${d.id}</td><td>${d.claimId}</td><td>${d.type}</td><td>${d.reference}</td><td>${d.received}</td><td>${statusBadge(d.status)}</td>
+ <td>${d.status==="PENDING"?`<button class="small teal" onclick="verifyDoc('${d.id}','VERIFIED')">Verify</button> <button class="small danger" onclick="verifyDoc('${d.id}','REJECTED')">Reject</button>`:"<span class='muted'>—</span>"}</td></tr>`).join("");}
+function viewDocuments(){
+ const list=DOCS.filter(d=>docFilter==="All"||d.status===docFilter);
+ const pend=DOCS.filter(d=>d.status==="PENDING").length;
+ return `<h1>Claim Document Checklist</h1><p class="muted">Documents are metadata only — no file uploads · ${DOCS.length} documents · ${pend} pending verification</p>${noticeHtml()}
+ <div class="toolbar"><label>Verification status:</label><select onchange="docFilter=this.value;render()"><option>All</option>${["PENDING","VERIFIED","REJECTED"].map(s=>`<option ${docFilter===s?"selected":""}>${s}</option>`).join("")}</select>
+ <span class="muted">Pending-document view: choose PENDING to see only documents awaiting verification.</span></div>
+ <table><tr><th>Document</th><th>Claim</th><th>Type</th><th>Reference</th><th>Received</th><th>Verification Status</th><th>Actions</th></tr><tbody>${docRows(list)}</tbody></table>
+ <div class="pager">Showing 1–${list.length} of ${DOCS.length} documents</div>
+ <h2>Checklist per Claim</h2>
+ ${CLAIMS.map(c=>{const ds=claimDocs(c.id);return `<h3>${c.id} — ${c.policyId} · ${statusBadge(c.status)}</h3>${ds.length?`<table><tr><th>Document</th><th>Type</th><th>Reference</th><th>Received</th><th>Status</th></tr>${ds.map(d=>`<tr><td>${d.id}</td><td>${d.type}</td><td>${d.reference}</td><td>${d.received}</td><td>${statusBadge(d.status)}</td></tr>`).join("")}</table>`:"<p class='muted'>No documents for this claim.</p>"}`;}).join("")}`;
+}
+function verifyDoc(id,next){
+ const d=DOCS.find(x=>x.id===id); if(!d)return;
+ d.status=next; setNotice("Document "+id+" ("+d.type+") verification status updated to "+next+"."); render();
+}
+
+/* ---------- Router ---------- */
+function viewLogin(){
+ return `<div class="login"><h1>Login — InsurePro</h1><p class="muted">Internal admin console · Insurance Policy &amp; Claims Administration</p>
+ <div id="err"></div><label>Email</label><input id="em" placeholder="admin@insurepro.in"><label>Password</label><input id="pw" type="password" placeholder="••••••••">
+ <button style="width:100%;margin-top:10px" onclick="doLogin()">Login</button>
+ <p class="muted" style="font-size:13px">Demo accounts — Admin: admin@insurepro.in / admin123 · Agent: agent@insurepro.in / agent123<br>Empty fields and wrong credentials show an error. No JWT — simple demo login only.</p></div>`;
+}
+function render(){
+ const h=location.hash||"#/dashboard";
+ const parts=h.replace(/^#\//,"").split("/");
+ const v=parts[0]||"dashboard";
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("active",a.dataset.v===v));
+ document.getElementById("logoutLink").style.display=user?"":"none";
+ const app=document.getElementById("app");
+ if(!user){app.innerHTML=viewLogin();return;}
+ if(v==="customers")app.innerHTML=viewCustomers();
+ else if(v==="products")app.innerHTML=viewProducts();
+ else if(v==="policies")app.innerHTML=parts[1]?viewPolicyDetail(parts[1]):viewPolicies();
+ else if(v==="claims")app.innerHTML=parts[1]?viewClaimDetail(parts[1]):viewClaims();
+ else if(v==="documents")app.innerHTML=viewDocuments();
+ else if(v==="login"){doLogout();return;}
+ else app.innerHTML=viewDashboard();
+}
+document.getElementById("logoutLink").addEventListener("click",e=>{e.preventDefault();doLogout();});
+window.addEventListener("hashchange",render);
+
+/* ---------- Demo / screenshot drivers: ?demo=admin|agent &shot=... ---------- */
+(function(){
+ const q=new URLSearchParams(location.search);
+ const demo=q.get("demo");
+ if(demo){
+  const u=USERS.find(x=>x.email.startsWith(demo+"@"));
+  if(u){user=u;$("who").textContent="Signed in as "+u.role+" · "+u.email;}
+ }
+ const shot=q.get("shot");
+ if(shot==="search-health"){polSearch="Health";polPage=1;location.hash="#/policies";}
+ else if(shot==="create-policy"){
+  showPolForm=true;
+  lastPolForm={customerId:"CUST-005",productId:"PROD-01",start:"2026-07-01",end:"2027-07-01",premium:"18000",sumInsured:"600000"};
+  const rec={id:"POL-1007",customerId:"CUST-005",productId:"PROD-01",start:"2026-07-01",end:"2027-07-01",premium:18000,sumInsured:600000,status:"ACTIVE"};
+  POLICIES.push(rec); lastCreatedPolicy=rec;
+  setNotice("Policy POL-1007 created successfully for Arjun Mehta — Health Shield.");
+  location.hash="#/policies";
+ }
+ else if(shot==="update-claim"){
+  const c=CLAIMS.find(x=>x.id==="CLM-2004"); c.status="UNDER_REVIEW";
+  setNotice("Claim CLM-2004 status updated from SUBMITTED to UNDER_REVIEW.");
+  location.hash="#/claims";
+ }
+ else if(shot==="cancel-policy"){
+  const p=POLICIES.find(x=>x.id==="POL-1005"); p.status="CANCELLED";
+  setNotice("Policy POL-1005 status changed to CANCELLED. History retained — claims and documents are still linked.");
+  location.hash="#/policies";
+ }
+ render();
+})();
+</script>
+</body></html>

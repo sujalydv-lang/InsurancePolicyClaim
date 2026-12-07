@@ -1,0 +1,47 @@
+<h1>Operations Dashboard</h1>
+<p class="muted">Overview of policies, claims and pending claim documents.</p>
+
+<div class="grid">
+  <div class="card stat">
+    <div class="value">{{ activePolicies }}</div>
+    <div class="label">Active Policies (of {{ totalPolicies }})</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ pendingDocuments }}</div>
+    <div class="label">Pending Documents</div>
+  </div>
+  <div class="card stat" *ngFor="let row of claimsByStatus">
+    <div class="value">{{ row.count }}</div>
+    <div class="label">Claims — {{ row.status }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Claims by Status</h2>
+  <table>
+    <thead><tr><th>Status</th><th>Count</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let row of claimsByStatus">
+        <td><span class="badge badge-{{ row.status.toLowerCase() }}">{{ row.status }}</span></td>
+        <td>{{ row.count }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Recent Claims</h2>
+  <table>
+    <thead><tr><th>Claim</th><th>Policy</th><th>Incident Date</th><th>Claimed</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let claim of recentClaims">
+        <td>{{ claim.claimId }}</td>
+        <td>{{ claim.policyId }}</td>
+        <td>{{ claim.incidentDate }}</td>
+        <td>&#8377;{{ claim.claimedAmount | number }}</td>
+        <td><span class="badge badge-{{ claim.status.toLowerCase() }}">{{ claim.status }}</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p><a routerLink="/claims">View all claims &rarr;</a></p>
+</div>

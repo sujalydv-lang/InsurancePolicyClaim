@@ -1,0 +1,18 @@
+<header class="topbar" *ngIf="auth.isLoggedIn()">
+  <div class="brand">InsurePro</div>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/customers" routerLinkActive="active">Customers</a>
+    <a routerLink="/products" routerLinkActive="active">Products</a>
+    <a routerLink="/policies" routerLinkActive="active">Policies</a>
+    <a routerLink="/claims" routerLinkActive="active">Claims</a>
+    <a routerLink="/documents" routerLinkActive="active">Documents</a>
+  </nav>
+  <div class="user-area">
+    <span class="muted" *ngIf="auth.currentUser()">{{ auth.currentUser()?.name }} ({{ auth.currentUser()?.role }})</span>
+    <button class="btn btn-outline" (click)="logout()">Logout</button>
+  </div>
+</header>
+<main class="content">
+  <router-outlet></router-outlet>
+</main>

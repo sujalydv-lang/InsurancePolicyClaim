@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InsurePro — API &amp; Database | Demo</title>
+<style>
+:root{--blue:#0B5FA5;--teal:#0E9F6E;--dark:#1a2b3c;--grey:#f2f6f9;--line:#dbe4ec}
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#fff;color:var(--dark)}
+header{background:var(--blue);color:#fff;padding:14px 24px;display:flex;gap:20px;align-items:center}
+header .logo{font-size:24px;font-weight:900}header .logo span{color:#7fd4ae}
+header .right{margin-left:auto;font-size:14px}
+header a{color:#fff;text-decoration:none;font-weight:700;margin-right:16px}
+.banner{background:#e3f2ec;padding:10px 24px;font-weight:700;color:#0b5f45}
+main{padding:20px 24px;max-width:1150px;margin:auto}
+h1{font-size:26px;margin:6px 0 4px}h2{font-size:20px;margin-top:28px}.muted{color:#666}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;font-size:14px;vertical-align:top}
+th{background:var(--grey)}
+.m{font-weight:900;padding:2px 8px;border-radius:6px;font-size:12px;color:#fff}
+.get{background:var(--teal)}.post{background:var(--blue)}.put{background:#b7791f}.del{background:#b00020}
+code{font-family:"Courier New",monospace;background:var(--grey);padding:1px 5px;border-radius:4px}
+pre{font-family:"Courier New",monospace;font-size:12px;line-height:1.6;background:var(--grey);border:1px solid var(--line);border-radius:10px;padding:14px 18px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.fk{color:var(--blue);font-weight:700}
+footer{padding:20px 24px;color:#888;font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+.note{background:#e3f2ec;border:1px solid #bfe3d2;border-radius:8px;padding:12px;font-size:14px;margin:12px 0}
+</style></head><body>
+<header><div class="logo">Insure<span>Pro</span></div><a href="index.html?demo=admin#/dashboard">← Back to Demo</a><a href="setup.html">Project Setup</a><div class="right">Signed in as Admin · admin@insurepro.in</div></header>
+<div class="banner">API &amp; Database Evidence · Spring Boot 3 REST API + MySQL 8 · Base URL http://localhost:8080</div>
+<main>
+<h1>API &amp; Database — InsurePro</h1>
+<p class="muted">The 20 REST endpoints from <b>postman_collection.json</b> and the 5 MySQL tables from <b>database.sql</b>. This page lists the real endpoints and tables — no live backend is running in this standalone demo.</p>
+
+<section id="api">
+<h2>REST API — 20 Endpoints</h2>
+<div class="note">Base URL: <code>http://localhost:8080</code> · JSON request/response · No JWT — simple demo login only.</div>
+<table><tr><th>#</th><th>Method</th><th>Endpoint</th><th>Purpose</th></tr>
+<tr><td>1</td><td><span class="m get">GET</span></td><td><code>/api/customers</code> (+ <code>/{id}</code>)</td><td>List all customers (searchable customer master); get one by ID (e.g. CUST-001)</td></tr>
+<tr><td>2</td><td><span class="m post">POST</span></td><td><code>/api/customers</code> </td><td>Create a new customer</td></tr>
+<tr><td>3</td><td><span class="m put">PUT</span></td><td><code>/api/customers/{id}</code> </td><td>Update a customer</td></tr>
+<tr><td>4</td><td><span class="m del">DELETE</span></td><td><code>/api/customers/{id}</code> </td><td>Delete a customer (blocked if policies exist)</td></tr>
+<tr><td>5</td><td><span class="m get">GET</span></td><td><code>/api/insurance-products</code> (+ <code>/{id}</code>)</td><td>List all products (searchable product master); get one by ID</td></tr>
+<tr><td>6</td><td><span class="m post">POST</span></td><td><code>/api/insurance-products</code> </td><td>Create a new product</td></tr>
+<tr><td>7</td><td><span class="m put">PUT</span></td><td><code>/api/insurance-products/{id}</code> </td><td>Update a product</td></tr>
+<tr><td>8</td><td><span class="m del">DELETE</span></td><td><code>/api/insurance-products/{id}</code> </td><td>Delete a product (blocked if policies use it)</td></tr>
+<tr><td>9</td><td><span class="m get">GET</span></td><td><code>/api/policies</code> (+ <code>/{id}</code>)</td><td>List policies (search, product-type &amp; status filter, 5 per page); get one with its claims &amp; documents</td></tr>
+<tr><td>10</td><td><span class="m post">POST</span></td><td><code>/api/policies</code> </td><td>Register a policy (validates premium &gt; 0, sum insured &gt; premium, end &gt; start)</td></tr>
+<tr><td>11</td><td><span class="m put">PUT</span></td><td><code>/api/policies/{id}</code> </td><td>Update a policy / change status (e.g. ACTIVE → CANCELLED; history retained)</td></tr>
+<tr><td>12</td><td><span class="m del">DELETE</span></td><td><code>/api/policies/{id}</code> </td><td>Delete a policy (blocked if the policy has claims — use CANCELLED instead)</td></tr>
+<tr><td>13</td><td><span class="m get">GET</span></td><td><code>/api/claims</code> (+ <code>/{id}</code>)</td><td>List all claims (filter by status); get one by ID</td></tr>
+<tr><td>14</td><td><span class="m post">POST</span></td><td><code>/api/claims</code> </td><td>Register a claim (incident date must be within the policy period)</td></tr>
+<tr><td>15</td><td><span class="m put">PUT</span></td><td><code>/api/claims/{id}</code> </td><td>Update a claim / change status: SUBMITTED → UNDER_REVIEW → APPROVED / REJECTED → SETTLED</td></tr>
+<tr><td>16</td><td><span class="m del">DELETE</span></td><td><code>/api/claims/{id}</code> </td><td>Delete a claim (blocked if settled)</td></tr>
+<tr><td>17</td><td><span class="m get">GET</span></td><td><code>/api/claim-documents</code> (+ <code>/{id}</code>)</td><td>List claim documents (filter by verification status); get one by ID</td></tr>
+<tr><td>18</td><td><span class="m post">POST</span></td><td><code>/api/claim-documents</code> </td><td>Add document metadata (type, reference, received date)</td></tr>
+<tr><td>19</td><td><span class="m put">PUT</span></td><td><code>/api/claim-documents/{id}</code> </td><td>Update a document / verification status (PENDING → VERIFIED / REJECTED)</td></tr>
+<tr><td>20</td><td><span class="m del">DELETE</span></td><td><code>/api/claim-documents/{id}</code> </td><td>Delete document metadata</td></tr>
+</table>
+<p class="muted">Sample request — register a claim: <code>POST /api/claims</code> with <code>{"policyId":"POL-1001","incidentDate":"2026-02-10","claimDate":"2026-02-12","claimedAmount":45000,"remarks":"Hospitalisation"}</code> → <code>201 Created</code> with the new claim <code>CLM-2001</code>, status <code>SUBMITTED</code>.</p>
+</section>
+
+<section id="database">
+<h2>Database — 5 Tables (MySQL 8, database.sql)</h2>
+<div class="note">Database <b>insurance_db</b> · Foreign keys: <span class="fk">policies.customer_id → customers.customer_id</span>, <span class="fk">policies.product_id → insurance_products.product_id</span>, <span class="fk">claims.policy_id → policies.policy_id</span>, <span class="fk">claim_documents.claim_id → claims.claim_id</span>. Claim documents store metadata only — no file uploads.</div>
+
+<h3>1 · customers</h3>
+<pre>customer_id BIGINT PK | customer_code VARCHAR(20) UNIQUE | full_name VARCHAR(100) | date_of_birth DATE | phone VARCHAR(15) | email VARCHAR(100) | address VARCHAR(255)
+1 | CUST-001 | Ramesh Kumar | 1985-03-12 | 9845012345 | ramesh.kumar@gmail.com | Jayanagar, Bengaluru
+2 | CUST-002 | Anitha Rao | 1990-07-25 | 9845098765 | anitha.rao@gmail.com | Koramangala, Bengaluru
+3 | CUST-003 | Suresh Nair | 1978-11-08 | 9845551234 | suresh.nair@gmail.com | HSR Layout, Bengaluru
+4 | CUST-004 | Divya Shetty | 1995-01-30 | 9845667890 | divya.shetty@gmail.com | Malleshwaram, Bengaluru
+5 | CUST-005 | Arjun Mehta | 1988-06-17 | 9845778901 | arjun.mehta@gmail.com | Indiranagar, Bengaluru</pre>
+
+<h3>2 · insurance_products</h3>
+<pre>product_id BIGINT PK | product_code VARCHAR(20) UNIQUE | product_name VARCHAR(100) | insurance_type VARCHAR(20) | description VARCHAR(500) | base_premium DECIMAL(12,2) | active TINYINT(1)
+1 | PROD-01 | Health Shield | Health | Comprehensive health insurance… | 12000.00 | 1
+2 | PROD-02 | Motor Secure | Motor | Motor insurance… | 8000.00 | 1
+3 | PROD-03 | Life Secure | Life | Term life insurance… | 20000.00 | 1
+4 | PROD-04 | Travel Safe | Travel | Travel insurance… | 3000.00 | 1
+5 | PROD-05 | Home Protect | Home | Home insurance… | 15000.00 | 1</pre>
+
+<h3>3 · policies</h3>
+<pre>policy_id BIGINT PK | policy_number VARCHAR(20) UNIQUE | <span class="fk">customer_id BIGINT FK → customers.customer_id</span> | <span class="fk">product_id BIGINT FK → insurance_products.product_id</span> | start_date DATE | end_date DATE | premium_amount DECIMAL(12,2) | sum_insured DECIMAL(12,2) | policy_status VARCHAR(20)
+1 | POL-1001 | 1 | 1 | 2026-01-01 | 2027-01-01 | 12500.00 | 500000.00 | ACTIVE
+2 | POL-1002 | 1 | 2 | 2026-02-01 | 2027-02-01 | 8500.00 | 800000.00 | ACTIVE
+3 | POL-1003 | 2 | 3 | 2026-01-15 | 2027-01-15 | 24000.00 | 1000000.00 | ACTIVE
+4 | POL-1004 | 3 | 1 | 2026-03-01 | 2027-03-01 | 15000.00 | 500000.00 | ACTIVE
+5 | POL-1005 | 4 | 2 | 2026-02-15 | 2027-02-15 | 7200.00 | 600000.00 | ACTIVE
+6 | POL-1006 | 5 | 4 | 2025-01-01 | 2026-01-01 | 3500.00 | 300000.00 | EXPIRED</pre>
+
+<h3>4 · claims</h3>
+<pre>claim_id BIGINT PK | claim_number VARCHAR(20) UNIQUE | <span class="fk">policy_id BIGINT FK → policies.policy_id</span> | incident_date DATE | claim_date DATE | claimed_amount DECIMAL(12,2) | approved_amount DECIMAL(12,2) | claim_status VARCHAR(20) | remarks VARCHAR(500)
+1 | CLM-2001 | 1 | 2026-02-10 | 2026-02-12 | 45000.00 | 40000.00 | APPROVED | Hospitalisation expenses for surgery.
+2 | CLM-2002 | 2 | 2026-03-05 | 2026-03-06 | 120000.00 | 120000.00 | SETTLED | Motor accident repair claim, fully settled.
+3 | CLM-2003 | 4 | 2026-04-15 | 2026-04-16 | 25000.00 | 0.00 | UNDER_REVIEW | Health claim under review by the claims team.
+4 | CLM-2004 | 3 | 2026-05-20 | 2026-05-21 | 500000.00 | 0.00 | SUBMITTED | Life insurance claim submitted, documents pending.
+5 | CLM-2005 | 5 | 2026-06-01 | 2026-06-02 | 15000.00 | 0.00 | REJECTED | Motor claim rejected: damage not covered under the policy.</pre>
+
+<h3>5 · claim_documents</h3>
+<pre>document_id BIGINT PK | <span class="fk">claim_id BIGINT FK → claims.claim_id</span> | document_type VARCHAR(100) | document_reference VARCHAR(100) | received_date DATE | verification_status VARCHAR(20) | remarks VARCHAR(500)
+1 | 1 | Hospital Bill | HOSP-2026-0112 | 2026-02-13 | VERIFIED | Final hospital bill for the surgery.
+2 | 1 | Discharge Summary | DS-2026-045 | 2026-02-14 | VERIFIED | Discharge summary from the hospital.
+3 | 2 | Police FIR | FIR-2026-7781 | 2026-03-07 | VERIFIED | FIR copy for the motor accident.
+4 | 2 | Repair Estimate | REP-2026-220 | 2026-03-08 | VERIFIED | Authorised garage repair estimate.
+5 | 3 | Prescription | RX-2026-091 | 2026-04-17 | PENDING | Doctor prescription, verification pending.
+6 | 4 | Death Certificate | DC-2026-332 | 2026-05-22 | PENDING | Death certificate, verification pending.</pre>
+
+<p class="muted">FK evidence: every policy references a real customer and product (e.g. POL-1001 → CUST-001 + PROD-01); every claim references a real policy (e.g. CLM-2004 → POL-1003); every document references a real claim (e.g. DOC-06 → CLM-2004). Counts: 5 customers · 5 products · 6 policies (5 active) · 5 claims (one per status) · 6 documents (2 pending).</p>
+</section>
+</main>
+<footer>InsurePro — Insurance Policy and Claims Administration System. L&amp;T EduTech — Web design and development, Group 28.</footer>
+<script>
+(function(){
+ const q=new URLSearchParams(location.search);
+ const sec=q.get("section");
+ if(sec==="database"){var a=document.getElementById("api"); if(a)a.style.display="none"; window.scrollTo(0,0);}
+ if(sec==="api"){var d=document.getElementById("database"); if(d)d.style.display="none"; window.scrollTo(0,0);}
+})();
+</script>
+</body></html>

@@ -1,0 +1,59 @@
+<h1>Product Master</h1>
+<p class="muted">Insurance products offered by InsurePro. Search, add, edit or delete a product.</p>
+
+<input type="text" [(ngModel)]="search" placeholder="Search by product name, category or ID">
+
+<div class="card">
+  <h2>{{ editing ? 'Edit Product' : 'Add Product' }}</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="productId">Product ID</label>
+        <input id="productId" [(ngModel)]="form.productId" name="productId" placeholder="PROD-06" [disabled]="!!editing">
+      </div>
+      <div>
+        <label for="productName">Product Name</label>
+        <input id="productName" [(ngModel)]="form.productName" name="productName" placeholder="e.g. Health Shield">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="category">Category</label>
+        <select id="category" [(ngModel)]="form.category" name="category">
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="basePremium">Base Premium (&#8377;)</label>
+        <input id="basePremium" type="number" [(ngModel)]="form.basePremium" name="basePremium" min="1">
+      </div>
+    </div>
+    <label><input type="checkbox" [(ngModel)]="form.active" name="active" style="width:auto"> Active</label>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">{{ editing ? 'Update Product' : 'Add Product' }}</button>
+    <button class="btn btn-outline" type="button" (click)="startAdd()" *ngIf="editing">Cancel</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Product</th><th>Category</th><th>Base Premium</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of filtered">
+        <td>{{ p.productId }}</td>
+        <td>{{ p.productName }}</td>
+        <td>{{ p.category }}</td>
+        <td>&#8377;{{ p.basePremium | number }}</td>
+        <td><span class="badge" [class.badge-active]="p.active" [class.badge-expired]="!p.active">{{ p.active ? 'Active' : 'Inactive' }}</span></td>
+        <td>
+          <button class="btn btn-outline" (click)="startEdit(p)">Edit</button>
+          <button class="btn btn-danger" (click)="remove(p)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="6" class="muted">No products found.</td></tr>
+    </tbody>
+  </table>
+</div>

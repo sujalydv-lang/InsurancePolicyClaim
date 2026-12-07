@@ -1,0 +1,65 @@
+<h1>Claims</h1>
+<p class="muted">Register a claim against an existing policy, filter claims by status, and move a claim through its workflow: SUBMITTED &rarr; UNDER_REVIEW &rarr; APPROVED / REJECTED &rarr; SETTLED.</p>
+
+<div class="card">
+  <h2>Claim Registration</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="claimId">Claim ID</label>
+        <input id="claimId" [(ngModel)]="form.claimId" name="claimId" placeholder="Auto-generated if blank">
+      </div>
+      <div>
+        <label for="policyId">Policy</label>
+        <select id="policyId" [(ngModel)]="form.policyId" name="policyId">
+          <option value="">-- Select policy --</option>
+          <option *ngFor="let p of policies" [value]="p.policyId">{{ p.policyId }} ({{ p.startDate }} to {{ p.endDate }})</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="incidentDate">Incident Date</label>
+        <input id="incidentDate" type="date" [(ngModel)]="form.incidentDate" name="incidentDate">
+        <p class="muted" *ngIf="selectedPolicy()">Policy period: {{ selectedPolicy()?.startDate }} to {{ selectedPolicy()?.endDate }} — the incident date must fall inside it.</p>
+      </div>
+      <div>
+        <label for="claimedAmount">Claimed Amount (&#8377;)</label>
+        <input id="claimedAmount" type="number" [(ngModel)]="form.claimedAmount" name="claimedAmount" min="1">
+      </div>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">Register Claim</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Claim List</h2>
+  <label for="statusFilter">Filter by status</label>
+  <select id="statusFilter" [(ngModel)]="statusFilter" name="statusFilter">
+    <option value="">All statuses</option>
+    <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+  </select>
+  <table>
+    <thead>
+      <tr><th>Claim</th><th>Policy</th><th>Incident Date</th><th>Claimed</th><th>Approved</th><th>Status</th><th>Move To</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of filtered">
+        <td>{{ c.claimId }}</td>
+        <td>{{ c.policyId }}</td>
+        <td>{{ c.incidentDate }}</td>
+        <td>&#8377;{{ c.claimedAmount | number }}</td>
+        <td>&#8377;{{ c.approvedAmount | number }}</td>
+        <td><span class="badge badge-{{ c.status.toLowerCase() }}">{{ c.status }}</span></td>
+        <td>
+          <button class="btn btn-outline" *ngFor="let next of nextStatuses(c)" (click)="changeStatus(c, next)">{{ next }}</button>
+          <span class="muted" *ngIf="nextStatuses(c).length === 0">—</span>
+        </td>
+        <td><button class="btn btn-danger" (click)="remove(c)">Delete</button></td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="8" class="muted">No claims found.</td></tr>
+    </tbody>
+  </table>
+</div>

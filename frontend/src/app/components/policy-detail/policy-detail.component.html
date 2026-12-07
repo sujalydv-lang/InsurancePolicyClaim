@@ -1,0 +1,45 @@
+<p><a routerLink="/policies">&larr; Back to policies</a></p>
+<h1>Policy Detail</h1>
+<p class="error" *ngIf="notFound">Policy not found.</p>
+
+<div class="card" *ngIf="policy">
+  <h2>{{ policy.policyId }} — <span class="badge badge-{{ policy.status.toLowerCase() }}">{{ policy.status }}</span></h2>
+  <p><strong>Customer:</strong> {{ customer?.name }} ({{ policy.customerId }})</p>
+  <p><strong>Product:</strong> {{ product?.productName }} ({{ policy.productId }}) — {{ product?.category }}</p>
+  <p><strong>Period:</strong> {{ policy.startDate }} to {{ policy.endDate }}</p>
+  <p><strong>Premium:</strong> &#8377;{{ policy.premium | number }}</p>
+  <p><strong>Sum Insured:</strong> &#8377;{{ policy.sumInsured | number }}</p>
+</div>
+
+<div class="card" *ngIf="policy">
+  <h2>Claims on this Policy</h2>
+  <table *ngIf="claims.length > 0">
+    <thead><tr><th>Claim</th><th>Incident Date</th><th>Claimed</th><th>Approved</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let c of claims">
+        <td>{{ c.claimId }}</td>
+        <td>{{ c.incidentDate }}</td>
+        <td>&#8377;{{ c.claimedAmount | number }}</td>
+        <td>&#8377;{{ c.approvedAmount | number }}</td>
+        <td><span class="badge badge-{{ c.status.toLowerCase() }}">{{ c.status }}</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="muted" *ngIf="claims.length === 0">No claims registered against this policy yet.</p>
+</div>
+
+<div class="card" *ngIf="policy && documents.length > 0">
+  <h2>Documents on this Policy's Claims</h2>
+  <table>
+    <thead><tr><th>Document</th><th>Claim</th><th>Document Name</th><th>Number</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let d of documents">
+        <td>{{ d.documentId }}</td>
+        <td>{{ d.claimId }}</td>
+        <td>{{ d.documentName }}</td>
+        <td>{{ d.documentNumber }}</td>
+        <td><span class="badge badge-{{ d.status.toLowerCase() }}">{{ d.status }}</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>

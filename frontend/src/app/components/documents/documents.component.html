@@ -1,0 +1,84 @@
+<h1>Claim Documents</h1>
+<p class="muted">Document checklist per claim. {{ pendingCount }} document(s) are pending verification. Verify a pending document (PENDING &rarr; VERIFIED / REJECTED).</p>
+
+<div class="card">
+  <h2>Add Document to Checklist</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="claimId">Claim</label>
+        <select id="claimId" [(ngModel)]="form.claimId" name="claimId">
+          <option value="">-- Select claim --</option>
+          <option *ngFor="let c of claims" [value]="c.claimId">{{ c.claimId }} ({{ c.policyId }}, {{ c.status }})</option>
+        </select>
+      </div>
+      <div>
+        <label for="documentId">Document ID</label>
+        <input id="documentId" [(ngModel)]="form.documentId" name="documentId" placeholder="Auto-generated if blank">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="documentName">Document Name</label>
+        <input id="documentName" [(ngModel)]="form.documentName" name="documentName" placeholder="e.g. Hospital Bill">
+      </div>
+      <div>
+        <label for="documentNumber">Document Number</label>
+        <input id="documentNumber" [(ngModel)]="form.documentNumber" name="documentNumber" placeholder="e.g. HOSP-2026-0112">
+      </div>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">Add Document</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Checklist</h2>
+  <div class="form-row">
+    <div>
+      <label for="claimFilter">Filter by claim</label>
+      <select id="claimFilter" [(ngModel)]="selectedClaimId" name="claimFilter">
+        <option value="">All claims</option>
+        <option *ngFor="let c of claims" [value]="c.claimId">{{ c.claimId }}</option>
+      </select>
+    </div>
+    <div>
+      <label>&nbsp;</label>
+      <label><input type="checkbox" [(ngModel)]="showPendingOnly" name="showPendingOnly" style="width:auto"> Show pending documents only</label>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Document</th><th>Claim</th><th>Document Name</th><th>Number</th><th>Status</th><th>Verify</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let d of filtered">
+        <td>{{ d.documentId }}</td>
+        <td>{{ d.claimId }}</td>
+        <td>{{ d.documentName }}</td>
+        <td>{{ d.documentNumber }}</td>
+        <td><span class="badge badge-{{ d.status.toLowerCase() }}">{{ d.status }}</span></td>
+        <td>
+          <ng-container *ngIf="d.status === 'PENDING'">
+            <button class="btn btn-accent" (click)="changeStatus(d, 'VERIFIED')">Verify</button>
+            <button class="btn btn-danger" (click)="changeStatus(d, 'REJECTED')">Reject</button>
+          </ng-container>
+          <span class="muted" *ngIf="d.status !== 'PENDING'">—</span>
+        </td>
+        <td><button class="btn btn-danger" (click)="remove(d)">Delete</button></td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="7" class="muted">No documents found.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card" *ngFor="let c of claims">
+  <h3>Checklist — {{ c.claimId }} ({{ c.status }})</h3>
+  <ul *ngIf="documentsForClaim(c.claimId).length > 0">
+    <li *ngFor="let d of documentsForClaim(c.claimId)">
+      {{ d.documentName }} ({{ d.documentNumber }}) — <span class="badge badge-{{ d.status.toLowerCase() }}">{{ d.status }}</span>
+    </li>
+  </ul>
+  <p class="muted" *ngIf="documentsForClaim(c.claimId).length === 0">No documents uploaded for this claim yet.</p>
+</div>

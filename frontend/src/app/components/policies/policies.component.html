@@ -1,0 +1,86 @@
+<h1>Policies</h1>
+<p class="muted">Register a new policy, or open a policy to see its claims and documents.</p>
+
+<div class="card">
+  <h2>Policy Registration</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="policyId">Policy ID</label>
+        <input id="policyId" [(ngModel)]="form.policyId" name="policyId" placeholder="Auto-generated if blank">
+      </div>
+      <div>
+        <label for="customerId">Customer</label>
+        <select id="customerId" [(ngModel)]="form.customerId" name="customerId">
+          <option value="">-- Select customer --</option>
+          <option *ngFor="let c of customers" [value]="c.customerId">{{ c.name }} ({{ c.customerId }})</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="productId">Product</label>
+        <select id="productId" [(ngModel)]="form.productId" name="productId">
+          <option value="">-- Select product --</option>
+          <option *ngFor="let p of products" [value]="p.productId">{{ p.productName }} ({{ p.category }})</option>
+        </select>
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select id="status" [(ngModel)]="form.status" name="status">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="EXPIRED">EXPIRED</option>
+          <option value="CANCELLED">CANCELLED</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="startDate">Start Date</label>
+        <input id="startDate" type="date" [(ngModel)]="form.startDate" name="startDate">
+      </div>
+      <div>
+        <label for="endDate">End Date</label>
+        <input id="endDate" type="date" [(ngModel)]="form.endDate" name="endDate">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="premium">Premium (&#8377;)</label>
+        <input id="premium" type="number" [(ngModel)]="form.premium" name="premium" min="1">
+      </div>
+      <div>
+        <label for="sumInsured">Sum Insured (&#8377;)</label>
+        <input id="sumInsured" type="number" [(ngModel)]="form.sumInsured" name="sumInsured" min="1">
+      </div>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">Register Policy</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Policy List</h2>
+  <table>
+    <thead>
+      <tr><th>Policy</th><th>Customer</th><th>Product</th><th>Period</th><th>Premium</th><th>Sum Insured</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of policies">
+        <td>{{ p.policyId }}</td>
+        <td>{{ customerName(p.customerId) }}</td>
+        <td>{{ productName(p.productId) }}</td>
+        <td>{{ p.startDate }} to {{ p.endDate }}</td>
+        <td>&#8377;{{ p.premium | number }}</td>
+        <td>&#8377;{{ p.sumInsured | number }}</td>
+        <td><span class="badge badge-{{ p.status.toLowerCase() }}">{{ p.status }}</span></td>
+        <td>
+          <a class="btn btn-outline" [routerLink]="['/policies', p.policyId]">View</a>
+          <button class="btn btn-danger" (click)="remove(p)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="policies.length === 0"><td colspan="8" class="muted">No policies found.</td></tr>
+    </tbody>
+  </table>
+</div>

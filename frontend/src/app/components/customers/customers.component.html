@@ -1,0 +1,67 @@
+<h1>Customer Master</h1>
+<p class="muted">All customers of InsurePro. Search, add, edit or delete a customer.</p>
+
+<input type="text" [(ngModel)]="search" placeholder="Search by name, email, ID or phone">
+
+<div class="card">
+  <h2>{{ editing ? 'Edit Customer' : 'Add Customer' }}</h2>
+  <form (ngSubmit)="save()">
+    <div class="form-row">
+      <div>
+        <label for="customerId">Customer ID</label>
+        <input id="customerId" [(ngModel)]="form.customerId" name="customerId" placeholder="CUST-006" [disabled]="!!editing">
+      </div>
+      <div>
+        <label for="name">Name</label>
+        <input id="name" [(ngModel)]="form.name" name="name" placeholder="Full name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="email">Email</label>
+        <input id="email" type="email" [(ngModel)]="form.email" name="email" placeholder="name@example.com">
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" [(ngModel)]="form.phone" name="phone" placeholder="10-digit mobile number">
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label for="address">Address</label>
+        <input id="address" [(ngModel)]="form.address" name="address" placeholder="Area, City">
+      </div>
+      <div>
+        <label for="dob">Date of Birth</label>
+        <input id="dob" type="date" [(ngModel)]="form.dateOfBirth" name="dateOfBirth">
+      </div>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <button class="btn btn-accent" type="submit">{{ editing ? 'Update Customer' : 'Add Customer' }}</button>
+    <button class="btn btn-outline" type="button" (click)="startAdd()" *ngIf="editing">Cancel</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>DOB</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of filtered">
+        <td>{{ c.customerId }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.phone }}</td>
+        <td>{{ c.address }}</td>
+        <td>{{ c.dateOfBirth }}</td>
+        <td>
+          <button class="btn btn-outline" (click)="startEdit(c)">Edit</button>
+          <button class="btn btn-danger" (click)="remove(c)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0"><td colspan="7" class="muted">No customers found.</td></tr>
+    </tbody>
+  </table>
+</div>
