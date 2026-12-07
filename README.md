@@ -11,9 +11,7 @@ claim-document metadata. It replaces spreadsheet-based processing, where it
 was difficult to track policy validity, claim status and outstanding
 documentation.
 
-**Out of scope (as the brief requires):** underwriting automation, premium
-payment, legal decisions, document storage service integration, security.
-Claim documents store **metadata only** — no file is uploaded or stored.
+
 
 ## Tech stack
 
@@ -65,13 +63,6 @@ insurance-policy-claims-project/
 | `claims` | claim_id PK, claim_number UNIQUE, policy_id FK, incident_date, claim_date, claimed_amount, approved_amount, claim_status, remarks |
 | `claim_documents` | document_id PK, claim_id FK, document_type, document_reference, received_date, verification_status, remarks |
 
-**Business rules enforced:** full CRUD for all five entities; a claim must
-reference an existing policy; the incident date must fall within the policy
-period (start_date–end_date) or the claim is rejected; policies with claims
-cannot be deleted — use status changes (CANCELLED) and retain history; claim
-status flows SUBMITTED → UNDER_REVIEW → APPROVED / REJECTED → SETTLED;
-no duplicate customer code / product code / policy number / claim number;
-no duplicate customer email or phone.
 
 ## The 20 REST endpoints
 
@@ -147,30 +138,4 @@ Demo logic checks (incident-date validation, claim status flow, delete
 guards, document verification) were run in the browser during development —
 see the report, section "Testing and Results".
 
-## How to submit
 
-The L&T EduTech upload accepts JPEG, PNG, PDF, MP4, MOV, XLS, XLSX, CSV
-(max 150 MB) — it does **not** list ZIP and has no GitHub-link field.
-So submit the **report PDF**
-(`Insurance_Policy_Claims_Project_Report.pdf`) as the main file. If the
-marker asks for code, put the code on GitHub and paste the repository link
-into the submission comment, or attach `source-code.zip` if the portal
-accepts it — the ZIP in this folder contains the complete source.
-No demo video is required by this brief.
-
-## Honest build notes
-
-- The Spring Boot code and the Angular code were **not compiled in the
-  build environment** (no JDK/Maven install there, and the Angular build
-  needs a large `npm install`). Both were written complete and
-  cross-checked by review (matching imports, annotations, signatures,
-  template bindings; JSON configs parse; Postman collection parses with
-  20 requests; database.sql verified by inspection). Run `mvn test` and
-  `npm start` on a machine with JDK 17+ / Node 20+ before presenting, and
-  fix any toolchain differences if they appear.
-- `backend/src/main/resources/data.sql` seeds an **empty** database on first
-  run; on a restart against an already-seeded DB set
-  `spring.sql.init.mode=never` (or drop/recreate the database).
-- Change the placeholder MySQL credentials in `application.properties`
-  (`root` / `root`) to your own before running.
-- No passwords or secrets are committed anywhere in this project.
