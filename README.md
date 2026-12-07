@@ -147,7 +147,7 @@ Demo logic checks (incident-date validation, claim status flow, delete
 guards, document verification) were run in the browser during development —
 see the report, section "Testing and Results".
 
-## How to submit (for Sujal — not done by Muse)
+## How to submit
 
 The L&T EduTech upload accepts JPEG, PNG, PDF, MP4, MOV, XLS, XLSX, CSV
 (max 150 MB) — it does **not** list ZIP and has no GitHub-link field.
